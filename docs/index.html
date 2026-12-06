@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سيستم محتوى بـ Claude | Grow With Khalaf</title>
+<meta name="description" content="Claude يدوّر على اللي ضرب في مجالك، ويكتب نسختك، ويجهّز البوست في الجدول. البرومبت والـ Skill وكل طرق توصيل الأدوات.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="سيستم محتوى بـ Claude: إنت بس بتوافق">
+<meta property="og:description" content="البرومبت، والـ Skill، وكل طرق توصيل Apify و ElevenLabs و HeyGen و Zernio. مجاني.">
+<meta property="og:image" content="https://mohamedkhalafalla.github.io/gwk-claude-content-system/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#00273C">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #00273C;
+  --navy-2: #0A3550;
+  --cyan: #16ECED;
+  --ice: #D2FFFF;
+  --orange: #FF660F;
+  --peach: #FAD9C6;
+  --white: #FFFFFF;
+  --ink: #00273C;
+  --muted: #48606E;
+  --line: #DCE6EA;
+  --soft: #F4FAFB;
+  --radius: 16px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; overflow-x: clip; }
+body {
+  margin: 0;
+  font-family: 'Cairo', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--white);
+  font-size: 18px;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; }
+bdi, .en { unicode-bidi: isolate; }
+code { font-family: var(--mono); font-size: .85em; background: var(--ice); color: var(--navy); padding: 1px 7px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+
+/* ---------- top bar ---------- */
+.topbar { position: sticky; top: 0; z-index: 20; background: rgba(0, 39, 60, .96); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(22, 236, 237, .14); }
+.topbar .in { max-width: 1180px; margin: 0 auto; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--white); text-decoration: none; font-weight: 900; direction: ltr; letter-spacing: .2px; }
+.brand .dot { width: 30px; height: 30px; border-radius: 9px; background: var(--cyan); color: var(--navy); display: grid; place-items: center; font-size: 15px; font-weight: 900; }
+.brand b { color: var(--cyan); }
+.btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 12px 26px; font-weight: 800; font-size: 17px; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; transition: transform .15s ease, box-shadow .15s ease; white-space: nowrap; }
+.btn:hover { transform: translateY(-1px); }
+.btn-cyan { background: var(--cyan); color: var(--navy); box-shadow: 0 0 34px rgba(22, 236, 237, .35); }
+.btn-ghost { background: transparent; color: var(--white); border: 1.5px solid rgba(255, 255, 255, .35); }
+.btn-navy { background: var(--navy); color: var(--white); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.topbar .btn { padding: 9px 20px; font-size: 15px; }
+
+/* ---------- hero ---------- */
+.hero {
+  background:
+    radial-gradient(rgba(255, 255, 255, .07) 2px, transparent 2px) 0 0 / 44px 44px,
+    radial-gradient(circle at 8% 4%, rgba(22, 236, 237, .24) 0%, transparent 42%),
+    var(--navy);
+  color: var(--white);
+  overflow: hidden;
+}
+.hero .in { max-width: 1180px; margin: 0 auto; padding: 44px 20px 0; display: grid; grid-template-columns: 1.25fr .75fr; gap: 24px; align-items: end; }
+.crumbs { font-size: 15px; color: rgba(255, 255, 255, .6); margin-bottom: 18px; }
+.crumbs span { margin: 0 6px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--cyan); letter-spacing: .5px; border: 1px solid rgba(22, 236, 237, .4); border-radius: 999px; padding: 4px 14px; }
+.hero h1 { font-size: clamp(36px, 5.4vw, 62px); line-height: 1.3; font-weight: 900; margin: 18px 0 14px; }
+.hero h1 .hl { color: var(--orange); }
+.hero .lead { font-size: clamp(18px, 2vw, 22px); color: rgba(255, 255, 255, .82); margin: 0 0 26px; max-width: 640px; }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+.byline { display: flex; align-items: center; gap: 12px; padding-bottom: 44px; font-size: 15px; color: rgba(255, 255, 255, .7); }
+.byline .av { width: 44px; height: 44px; border-radius: 50%; background: var(--cyan); color: var(--navy); display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+.byline strong { display: block; color: var(--white); font-size: 16px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 4px; }
+.facts span::before { content: "✓"; color: var(--cyan); font-weight: 900; margin-left: 6px; }
+.hero-art { position: relative; align-self: end; display: flex; justify-content: center; min-height: 420px; }
+.hero-art img.me { width: min(420px, 100%); display: block; filter: drop-shadow(0 0 32px rgba(22, 236, 237, .35)); position: relative; z-index: 1; }
+.logos { position: absolute; top: 18px; inset-inline: 0; display: flex; justify-content: center; align-items: center; gap: 0; direction: ltr; z-index: 2; }
+.tile { width: 76px; height: 76px; border-radius: 20px; background: var(--white); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.tile img { width: 62%; height: 62%; }
+.link-line { width: 74px; height: 6px; background: repeating-linear-gradient(90deg, var(--cyan) 0 12px, transparent 12px 22px); border-radius: 4px; }
+
+/* ---------- layout ---------- */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 48px 20px 30px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 56px; }
+article { min-width: 0; max-width: 780px; }
+aside.toc { position: sticky; top: 90px; align-self: start; font-size: 15px; line-height: 1.6; }
+.toc h4 { font-size: 13px; letter-spacing: .6px; color: var(--muted); margin: 0 0 10px; font-weight: 800; }
+.toc ol { list-style: none; margin: 0; padding: 0; border-right: 2px solid var(--line); }
+.toc li a { display: block; padding: 6px 14px; text-decoration: none; color: var(--muted); border-right: 2px solid transparent; margin-right: -2px; }
+.toc li a:hover { color: var(--navy); }
+.toc li a.on { color: var(--navy); font-weight: 800; border-right-color: var(--orange); }
+.toc-mobile { display: none; }
+
+article h2 { font-size: clamp(26px, 3.2vw, 34px); line-height: 1.4; font-weight: 900; margin: 64px 0 14px; }
+article h2:first-of-type { margin-top: 8px; }
+article h2 .n { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--navy); color: var(--cyan); font-size: 20px; margin-left: 10px; vertical-align: 4px; }
+article h3 { font-size: 21px; font-weight: 800; margin: 34px 0 8px; }
+article p { margin: 0 0 16px; }
+article ul { padding-right: 22px; margin: 0 0 16px; }
+article li { margin-bottom: 6px; }
+.big { font-size: 20px; }
+.hl { color: var(--orange); }
+
+/* ---------- callouts ---------- */
+.callout { border-radius: var(--radius); padding: 20px 24px; margin: 24px 0; }
+.callout .label { font-size: 13px; font-weight: 900; letter-spacing: .6px; margin-bottom: 4px; display: block; }
+.callout p:last-child { margin-bottom: 0; }
+.callout.warn { background: var(--peach); }
+.callout.warn .label { color: #B8430A; }
+.callout.tip { background: var(--ice); }
+.callout.tip .label { color: var(--navy); }
+.callout.dark { background: var(--navy); color: var(--white); }
+.callout.dark .label { color: var(--cyan); }
+
+/* ---------- tables ---------- */
+.tbl { overflow-x: auto; margin: 18px 0 26px; border: 1px solid var(--line); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.7; }
+th { background: var(--navy); color: var(--white); text-align: right; font-weight: 800; font-size: 13px; letter-spacing: .5px; padding: 12px 16px; white-space: nowrap; }
+td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+tr:nth-child(even) td { background: var(--soft); }
+.agent { display: inline-block; direction: ltr; unicode-bidi: isolate; font-weight: 800; background: var(--ice); color: var(--navy); padding: 2px 10px; border-radius: 8px; white-space: nowrap; font-size: 15px; }
+.gloss { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+.pts { font-weight: 900; color: var(--orange); font-size: 20px; text-align: center; }
+.num { font-weight: 900; color: var(--orange); }
+.group-title { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; margin: 28px 0 0; }
+.group-title::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--cyan); box-shadow: 0 0 0 4px var(--ice); }
+
+/* ---------- prompt + code ---------- */
+.prompt { border: 1.5px solid var(--navy); border-radius: var(--radius); margin: 18px 0 26px; overflow: hidden; }
+.prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--navy); color: var(--white); padding: 10px 14px 10px 10px; }
+.prompt-head .t { font-weight: 800; font-size: 15px; }
+.prompt-head .t small { color: var(--cyan); font-size: 12px; letter-spacing: .6px; margin-left: 8px; }
+.copy { font-family: inherit; font-weight: 800; font-size: 14px; background: var(--cyan); color: var(--navy); border: 0; border-radius: 999px; padding: 6px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.copy.done { background: var(--white); }
+.prompt pre { margin: 0; padding: 18px 20px; white-space: pre-wrap; word-break: break-word; font-family: 'Cairo', sans-serif; font-size: 16px; line-height: 1.9; background: var(--soft); unicode-bidi: plaintext; }
+.prompt pre .ph { background: var(--peach); border-radius: 5px; padding: 0 4px; font-weight: 700; }
+.code { background: #001B2A; border-radius: var(--radius); margin: 14px 0 22px; overflow: hidden; }
+.code .prompt-head { background: #00121C; }
+.code pre { margin: 0; padding: 16px 20px; color: var(--ice); font-family: var(--mono); font-size: 15px; line-height: 1.8; direction: ltr; text-align: left; overflow-x: auto; white-space: pre; }
+.code pre .c { color: #6E8C99; }
+
+/* ---------- install tabs ---------- */
+.tabs { display: flex; gap: 6px; background: var(--soft); border: 1px solid var(--line); padding: 6px; border-radius: 999px; width: fit-content; max-width: 100%; margin: 18px 0 8px; }
+.tabs button { font-family: inherit; font-size: 16px; font-weight: 800; border: 0; background: transparent; color: var(--muted); padding: 8px 20px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.tabs button[aria-selected="true"] { background: var(--navy); color: var(--white); }
+.panel[hidden] { display: none; }
+.steps { counter-reset: s; list-style: none; padding: 0 !important; margin: 18px 0 !important; }
+.steps > li { counter-increment: s; position: relative; padding: 2px 52px 14px 0; margin: 0 !important; }
+.steps > li::before { content: counter(s); position: absolute; right: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--ice); color: var(--navy); font-weight: 900; display: grid; place-items: center; font-size: 17px; }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; right: 17px; top: 40px; bottom: 4px; width: 2px; background: var(--line); }
+.download { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; background: var(--navy); color: var(--white); border-radius: var(--radius); padding: 20px 24px; margin: 20px 0; }
+.download .meta { font-size: 15px; color: rgba(255, 255, 255, .72); line-height: 1.6; }
+.download .meta strong { color: var(--white); font-size: 17px; display: block; direction: ltr; text-align: right; }
+
+/* ---------- agents cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 18px 0; }
+.card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; background: var(--white); }
+.card .agent { margin-bottom: 6px; }
+a.card { display: block; text-decoration: none; color: inherit; transition: border-color .15s ease; }
+a.card:hover { border-color: var(--navy); }
+.card p { margin: 0; font-size: 15.5px; line-height: 1.75; color: #1D3B4B; }
+
+/* ---------- footer ---------- */
+.end {
+  background:
+    radial-gradient(rgba(255, 255, 255, .07) 2px, transparent 2px) 0 0 / 44px 44px,
+    radial-gradient(circle at 92% 0%, rgba(22, 236, 237, .22) 0%, transparent 40%),
+    var(--navy);
+  color: var(--white); margin-top: 40px;
+}
+.end .in { max-width: 1180px; margin: 0 auto; padding: 56px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.end h3 { font-size: clamp(26px, 3vw, 34px); font-weight: 900; margin: 0 0 6px; line-height: 1.4; }
+.end p { margin: 0; color: rgba(255, 255, 255, .75); }
+.end .row { display: flex; flex-wrap: wrap; gap: 12px; }
+.foot { text-align: center; font-size: 14px; color: rgba(255, 255, 255, .55); padding: 18px 20px 26px; border-top: 1px solid rgba(255, 255, 255, .08); direction: ltr; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; padding-top: 28px; }
+  aside.toc { display: none; }
+  .toc-mobile { display: block; border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 18px; margin-bottom: 26px; background: var(--soft); }
+  .toc-mobile summary { cursor: pointer; font-weight: 800; padding: 10px 0; }
+  .toc-mobile ol { margin: 0 0 12px; padding-right: 22px; font-size: 16px; line-height: 1.9; }
+  .toc-mobile a { text-decoration: none; color: var(--navy); }
+  .hero .in { grid-template-columns: 1fr; padding-top: 28px; }
+  .hero-art { min-height: 0; order: -1; display: none; }
+  .byline { padding-bottom: 36px; }
+}
+/* On phones every table row becomes a card, so nothing scrolls sideways. */
+@media (max-width: 640px) {
+  .tbl { border: 0; border-radius: 0; overflow: visible; }
+  .tbl table, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl thead { display: none; }
+  .tbl tr { border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; background: var(--white) !important; }
+  .tbl tr td { background: none !important; border: 0; padding: 3px 0; }
+  .tbl td:first-child { font-weight: 700; }
+  .tbl td[data-l]:not(:first-child):not(:nth-child(2))::before { content: attr(data-l) ": "; color: var(--muted); font-size: 13px; font-weight: 800; }
+  .tbl td.pts { display: inline-block; width: auto; font-size: 17px; text-align: right; }
+  .tbl td.pts::after { content: " نقطة"; font-size: 13px; color: var(--muted); }
+  .tbl tr:has(td.pts) td:first-child { display: inline-block; width: auto; margin-left: 10px; }
+  .gloss { display: inline; margin: 0 8px 0 0; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .topbar .btn { display: none; }
+  .hero .ctas .btn { width: 100%; justify-content: center; }
+  .callout { padding: 16px 18px; }
+  td, th { padding: 11px 12px; }
+  table { font-size: 15px; }
+  .tabs { width: 100%; }
+  .tabs button { flex: 1; padding: 8px 10px; font-size: 15px; }
+  .steps > li { padding-right: 46px; }
+}
+
+
+
+/* ---------- this page ---------- */
+.hero-art { align-self: center; min-height: 0; display: grid; place-items: center; }
+.orbit { position: relative; width: 320px; height: 320px; }
+.orbit > i { position: absolute; inset: 34px; border-radius: 50%; border: 2px dashed rgba(22, 236, 237, .45); }
+.orbit .core { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; background: var(--white); display: grid; place-items: center; box-shadow: 0 0 0 14px rgba(255, 102, 15, .18), 0 0 50px rgba(255, 102, 15, .4); }
+.orbit .core img { width: 56px; height: 56px; }
+.orbit .o { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 16px; background: var(--white); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.orbit .o img { width: 32px; height: 32px; object-fit: contain; }
+.orbit .o0 { left: 160.0px; top: 34.0px; }
+.orbit .o1 { left: 249.1px; top: 70.9px; }
+.orbit .o2 { left: 286.0px; top: 160.0px; }
+.orbit .o3 { left: 249.1px; top: 249.1px; }
+.orbit .o4 { left: 160.0px; top: 286.0px; }
+.orbit .o5 { left: 70.9px; top: 249.1px; }
+.orbit .o6 { left: 34.0px; top: 160.0px; }
+.orbit .o7 { left: 70.9px; top: 70.9px; }
+
+.stages { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.card.stage { display: flex; flex-direction: column; gap: 8px; }
+.card.stage .top { display: flex; align-items: center; justify-content: space-between; }
+.card.stage .num { font-weight: 900; color: var(--orange); font-size: 22px; }
+.card.stage .lg { display: flex; gap: 6px; direction: ltr; }
+.card.stage .lg img { width: 30px; height: 30px; object-fit: contain; }
+.card.stage b { font-size: 19px; }
+.tcell { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+.tcell img { width: 24px; height: 24px; object-fit: contain; }
+.tools { display: grid; gap: 10px; margin: 8px 0 24px; }
+details.tool { border: 1px solid var(--line); border-radius: 14px; background: var(--white); overflow: hidden; }
+details.tool summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+details.tool summary::-webkit-details-marker { display: none; }
+details.tool summary > img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+details.tool .nm { display: flex; flex-direction: column; flex: 1; line-height: 1.4; }
+details.tool .nm small { color: #4A6676; font-weight: 600; }
+details.tool .cnt { font-size: 13px; font-weight: 800; background: var(--ice); color: var(--navy); border-radius: 999px; padding: 2px 12px; }
+details.tool summary::after { content: "+"; font-weight: 900; font-size: 22px; color: var(--orange); width: 20px; text-align: center; }
+details.tool[open] summary::after { content: "–"; }
+details.tool[open] summary { border-bottom: 1px solid var(--line); }
+.tb { padding: 6px 18px 14px; }
+.method { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.method:last-of-type { border-bottom: 0; }
+.method .mh { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.method p { margin: 0 0 6px; }
+.mtag { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 1px 10px; background: rgba(22, 236, 237, .18); color: var(--navy); }
+.mtag.key { background: var(--peach); color: #B8430A; }
+.method .code { margin: 8px 0 4px; }
+.tb .more { margin: 10px 0 0; font-size: 14.5px; }
+.steps > li .code, .steps > li .prompt { margin: 10px 0 12px; }
+.code .prompt-head .t { font-family: 'Cairo', sans-serif; }
+.code pre, .prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+article a { color: var(--navy); text-decoration-color: var(--cyan); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+@media (max-width: 860px) { .hero-art { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="#top"><span class="dot">G</span><span>Grow With <b>Khalaf</b></span></a>
+    <a class="btn btn-cyan" href="https://github.com/mohamedkhalafalla/gwk-claude-content-system">الريبو على GitHub</a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="in">
+    <div>
+      <div class="crumbs">موارد<span>/</span>Claude Code<span>/</span>Content System</div>
+      <span class="eyebrow">Claude في النص · 8 أدوات · إنت بتوافق</span>
+      <h1>سيستم محتوى <span class="hl" style="white-space:nowrap">بـ Claude</span></h1>
+      <p class="lead">Claude يدوّر على اللي ضرب في مجالك، ويكتب نسختك، ويجهّز البوست في الجدول. وإنت بس بتوافق. البرومبت، والـ Skill، وكل طرق توصيل الأدوات، في مكان واحد.</p>
+      <div class="ctas">
+        <a class="btn btn-cyan" href="#start">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          ابدأ في 4 خطوات
+        </a>
+        <a class="btn btn-ghost" href="#connect">كل طرق التوصيل</a>
+      </div>
+      <div class="byline">
+        <div class="av">K</div>
+        <div>
+          <strong>من كاروسيل «Claude يدير محتوى شركتك»</strong>
+          <div class="facts"><span>مجاني</span><span>بالعربي</span><span>مفيش نشر من غير موافقتك</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="orbit"><i></i><span class="o o0"><img src="assets/logos/apify.png" alt="" loading="lazy"></span><span class="o o1"><img src="assets/logos/elevenlabs.svg" alt="" loading="lazy"></span><span class="o o2"><img src="assets/logos/heygen.png" alt="" loading="lazy"></span><span class="o o3"><img src="assets/logos/zernio.png" alt="" loading="lazy"></span><span class="o o4"><img src="assets/logos/instagram.svg" alt="" loading="lazy"></span><span class="o o5"><img src="assets/logos/youtube.svg" alt="" loading="lazy"></span><span class="o o6"><img src="assets/logos/googledrive.svg" alt="" loading="lazy"></span><span class="o o7"><img src="assets/logos/cloudflare.svg" alt="" loading="lazy"></span><span class="core"><img src="assets/logos/claude-color.svg" alt=""></span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <article>
+
+    <details class="toc-mobile">
+      <summary>في الصفحة دي</summary>
+      <ol data-toc></ol>
+    </details>
+
+    <h2 id="how">بيشتغل إزاي</h2>
+    <p>Claude هو اللي في النص: بيكلّم كل أداة، ويوزّع الشغل، ويجمّع النتيجة. كل يوم بيعدّي على 3 مراحل:</p>
+    <div class="cards stages"><div class="card stage"><div class="top"><span class="num">01</span><div class="lg"><img src="assets/logos/apify.png" alt="" loading="lazy"></div></div><b>يلاقي اللي ضرب</b><p>بيسحب بوستات آخر 24 ساعة من حسابات مجالك وهاشتاجاته، ويرتّبها بالتفاعل، ويشرح ليه أعلى 3 نجحوا.</p></div><div class="card stage"><div class="top"><span class="num">02</span><div class="lg"><img src="assets/logos/claude-color.svg" alt="" loading="lazy"><img src="assets/logos/elevenlabs.svg" alt="" loading="lazy"><img src="assets/logos/heygen.png" alt="" loading="lazy"></div></div><b>يبني نسختك</b><p>مش بينسخ. بياخد سبب النجاح ويكتب كاروسيل أو سكريبت ريل بكلام شركتك، والريل بصوت وأفاتار.</p></div><div class="card stage"><div class="top"><span class="num">03</span><div class="lg"><img src="assets/logos/zernio.png" alt="" loading="lazy"><img src="assets/logos/instagram.svg" alt="" loading="lazy"><img src="assets/logos/youtube.svg" alt="" loading="lazy"></div></div><b>يجدول وينشر</b><p>بيحفظ الملفات، ويعمل draft في Zernio على Instagram و YouTube، ويستنى «وافق» منك.</p></div></div>
+
+    <h2 id="start">ابدأ في 4 خطوات</h2>
+    <p>محتاج <a href="https://claude.com/claude-code">Claude Code</a> متسطّب على جهازك.</p>
+    <ol class="steps">
+      <li><b>نزّل الريبو</b> وادخل الفولدر:
+        <div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>git clone https://github.com/mohamedkhalafalla/gwk-claude-content-system.git
+cd gwk-claude-content-system</pre></div>
+      </li>
+      <li><b>وصّل الأدوات.</b> الأمر دة بيوصّل Apify و ElevenLabs و HeyGen و Zernio بتسجيل الدخول من غير مفاتيح. بعده افتح Claude Code واكتب <code>/mcp</code> وسجّل دخول في كل أداة. لو عايز طريقة تانية، شوف <a href="#connect">كل الطرق</a>.
+        <div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>./connect.sh</pre></div>
+      </li>
+      <li><b>اكتب بيانات شركتك</b> مرة واحدة: العميل المثالي، الحسابات اللي بتتابعها، الهاشتاجات، ميعاد النشر.
+        <div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>cp examples/company.example.md company.md</pre></div>
+      </li>
+      <li><b>سطّب الـ Skill وشغّل.</b> بعدها كل يوم كلمة واحدة:
+        <div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>./install.sh
+claude</pre></div>
+        <div class="prompt"><div class="prompt-head"><span class="t">برومبت · Claude Code</span><button class="copy">انسخ</button></div><pre>شغّل سيستم المحتوى</pre></div>
+      </li>
+    </ol>
+
+    <h2 id="connect">كل طرق التوصيل</h2>
+    <p>كل أداة ليها أكتر من طريقة. ابدأ بالأسهل: <b>Plugin</b> أو <b>MCP بتسجيل الدخول</b> من غير مفاتيح. المفاتيح بس لو هتشغّل السيستم على سيرفر من غير متصفح.</p>
+    <div class="tbl"><table><thead><tr><th>الأداة</th><th>دورها</th><th>الطرق</th></tr></thead><tbody><tr><td><span class="tcell"><img src="assets/logos/apify.png" alt="" loading="lazy"><b>Apify</b></span></td><td>يدوّر على اللي ضرب</td><td>Plugin · MCP بتسجيل الدخول · MCP بمفتاح</td></tr><tr><td><span class="tcell"><img src="assets/logos/elevenlabs.svg" alt="" loading="lazy"><b>ElevenLabs</b></span></td><td>الصوت</td><td>MCP بتسجيل الدخول · API بمفتاح</td></tr><tr><td><span class="tcell"><img src="assets/logos/heygen.png" alt="" loading="lazy"><b>HeyGen</b></span></td><td>الأفاتار</td><td>MCP بتسجيل الدخول · API بمفتاح</td></tr><tr><td><span class="tcell"><img src="assets/logos/zernio.png" alt="" loading="lazy"><b>Zernio</b></span></td><td>الجدولة والنشر</td><td>Plugin · MCP بتسجيل الدخول · MCP بمفتاح</td></tr><tr><td><span class="tcell"><img src="assets/logos/instagram.svg" alt="" loading="lazy"><b>Instagram و YouTube</b></span></td><td>مكان النشر</td><td>جوة Zernio · Instagram API مباشرة</td></tr><tr><td><span class="tcell"><img src="assets/logos/googledrive.svg" alt="" loading="lazy"><b>Google Drive</b></span></td><td>الملفات</td><td>فولدر بيتزامن · Drive MCP الرسمي</td></tr><tr><td><span class="tcell"><img src="assets/logos/cloudflare.svg" alt="" loading="lazy"><b>Cloudflare</b></span></td><td>المواقع</td><td>Plugin · MCP بتسجيل الدخول · بمفتاح</td></tr></tbody></table></div>
+    <div class="tools"><details class="tool" open><summary><img src="assets/logos/apify.png" alt="" loading="lazy"><span class="nm"><b>Apify</b><small>يدوّر على اللي ضرب</small></span><span class="cnt">3 طرق</span></summary><div class="tb"><div class="method"><div class="mh"><b>Plugin</b><span class="mtag">من غير مفتاح</span></div><p>أسهل طريقة. جوة Claude Code اكتب الأوامر دي، وبعدين <code>/mcp</code> ← <code dir="ltr">plugin:apify:apify</code> ← Enable ← Authenticate.</p><div class="code"><div class="prompt-head"><span class="t">جوة Claude Code</span><button class="copy">انسخ</button></div><pre>/plugin marketplace add apify/apify-claude-code-plugin
+/plugin install apify@apify
+/reload-plugins</pre></div></div><div class="method"><div class="mh"><b>MCP بتسجيل الدخول</b><span class="mtag">من غير مفتاح</span></div><p>سطر واحد في الترمينال، وبعدها <code>/mcp</code> وسجّل دخول.</p><div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>claude mcp add --transport http -s user apify https://mcp.apify.com</pre></div></div><div class="method"><div class="mh"><b>MCP بمفتاح</b><span class="mtag key">بمفتاح</span></div><p>اعمل API token من <a href="https://console.apify.com">Apify Console</a> ← Settings ← Integrations، وحطه مكان <code dir="ltr">YOUR_APIFY_TOKEN</code>.</p><div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>claude mcp add --transport http -s user apify https://mcp.apify.com \
+  --header &quot;Authorization: Bearer YOUR_APIFY_TOKEN&quot;</pre></div></div><p class="more"><a href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/blob/main/setup/01-apify.md">الدليل الكامل في الريبو</a> · <a href="https://docs.apify.com/platform/integrations/mcp">المستندات الرسمية</a></p></div></details><details class="tool"><summary><img src="assets/logos/elevenlabs.svg" alt="" loading="lazy"><span class="nm"><b>ElevenLabs</b><small>الصوت</small></span><span class="cnt">طريقتين</span></summary><div class="tb"><div class="method"><div class="mh"><b>MCP بتسجيل الدخول</b><span class="mtag">من غير مفتاح</span></div><p>الطريقة الرسمية دلوقتي. الـ MCP المحلي القديم (<code dir="ltr">uvx elevenlabs-mcp</code>) اتقفل، متستخدموش.</p><div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>claude mcp add --transport http -s user elevenlabs https://api.elevenlabs.io/v1/mcp</pre></div></div><div class="method"><div class="mh"><b>API بمفتاح</b><span class="mtag key">بمفتاح</span></div><p>لو هتشغّل على سيرفر: اعمل مفتاح من <a href="https://elevenlabs.io/app/settings/api-keys">API Keys</a> وحطه في <code>.env</code>، و Claude هيكلّم الـ API مباشرة.</p><div class="code"><div class="prompt-head"><span class="t">.env</span><button class="copy">انسخ</button></div><pre>ELEVENLABS_API_KEY=sk_...</pre></div></div><p class="more"><a href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/blob/main/setup/02-elevenlabs.md">الدليل الكامل في الريبو</a> · <a href="https://elevenlabs.io/docs/eleven-agents/operate/hosted-mcp">المستندات الرسمية</a></p></div></details><details class="tool"><summary><img src="assets/logos/heygen.png" alt="" loading="lazy"><span class="nm"><b>HeyGen</b><small>الأفاتار</small></span><span class="cnt">طريقتين</span></summary><div class="tb"><div class="method"><div class="mh"><b>MCP بتسجيل الدخول</b><span class="mtag">من غير مفتاح</span></div><p>في الترمينال (مش جوة Claude Code)، وبعدين <code>/mcp</code> ← <code>heygen</code> ← وافق من المتصفح.</p><div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>claude mcp add --transport http -s user heygen https://mcp.heygen.com/mcp/v1/</pre></div></div><div class="method"><div class="mh"><b>API بمفتاح</b><span class="mtag key">بمفتاح</span></div><p>لو هتشغّل على سيرفر: خد مفتاح الـ API من إعدادات حسابك في HeyGen (<a href="https://docs.heygen.com">الشرح الرسمي</a>) وحطه في <code>.env</code>.</p><div class="code"><div class="prompt-head"><span class="t">.env</span><button class="copy">انسخ</button></div><pre>HEYGEN_API_KEY=...</pre></div></div><p class="more"><a href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/blob/main/setup/03-heygen.md">الدليل الكامل في الريبو</a> · <a href="https://developers.heygen.com/mcp/claude-code">المستندات الرسمية</a></p></div></details><details class="tool"><summary><img src="assets/logos/zernio.png" alt="" loading="lazy"><span class="nm"><b>Zernio</b><small>الجدولة والنشر</small></span><span class="cnt">3 طرق</span></summary><div class="tb"><div class="method"><div class="mh"><b>Plugin</b><span class="mtag">من غير مفتاح</span></div><p>جوة Claude Code. قبلها اعمل حساب في <a href="https://zernio.com">zernio.com</a> ووصّل Instagram و YouTube من الداشبورد.</p><div class="code"><div class="prompt-head"><span class="t">جوة Claude Code</span><button class="copy">انسخ</button></div><pre>/plugin marketplace add zernio-dev/zernio-claude-plugin
+/plugin install zernio@zernio</pre></div></div><div class="method"><div class="mh"><b>MCP بتسجيل الدخول</b><span class="mtag">من غير مفتاح</span></div><p>سطر واحد، وبعدها <code>/mcp</code> وسجّل دخول بحساب Zernio.</p><div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>claude mcp add --transport http -s user zernio https://mcp.zernio.com/mcp</pre></div></div><div class="method"><div class="mh"><b>MCP بمفتاح</b><span class="mtag key">بمفتاح</span></div><p>اعمل مفتاح من <a href="https://zernio.com/dashboard/api-keys">API keys</a>، وحط المفتاح نفسه في الأمر (الإعدادات ممكن متقراش المتغيرات).</p><div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>claude mcp add --transport http -s user zernio https://mcp.zernio.com/mcp \
+  --header &quot;Authorization: Bearer YOUR_ZERNIO_API_KEY&quot;</pre></div></div><p class="more"><a href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/blob/main/setup/04-zernio.md">الدليل الكامل في الريبو</a> · <a href="https://docs.zernio.com/mcp/setup">المستندات الرسمية</a></p></div></details><details class="tool"><summary><img src="assets/logos/instagram.svg" alt="" loading="lazy"><span class="nm"><b>Instagram و YouTube</b><small>مكان النشر</small></span><span class="cnt">طريقتين</span></summary><div class="tb"><div class="method"><div class="mh"><b>جوة Zernio</b><span class="mtag">من غير مفتاح</span></div><p>من داشبورد Zernio: Connect account ← Instagram أو YouTube ← سجّل دخول ووافق. حساب Instagram لازم يكون <b>Business أو Creator</b>. و Meta بتسمح بـ 50 بوست بالـ API كل 24 ساعة للحساب.</p></div><div class="method"><div class="mh"><b>Instagram API مباشرة</b><span class="mtag key">بمفتاح</span></div><p>للمطورين: تعمل Meta App وتاخد موافقة على صلاحيات النشر. Zernio بيوفّر عليك الخطوة دي. <a href="https://developers.facebook.com/docs/instagram-platform/content-publishing/">مستندات Meta</a></p></div><p class="more"><a href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/blob/main/setup/05-instagram-youtube.md">الدليل الكامل في الريبو</a> · <a href="https://developers.facebook.com/docs/instagram-platform">المستندات الرسمية</a></p></div></details><details class="tool"><summary><img src="assets/logos/googledrive.svg" alt="" loading="lazy"><span class="nm"><b>Google Drive</b><small>الملفات · اختياري</small></span><span class="cnt">طريقتين</span></summary><div class="tb"><div class="method"><div class="mh"><b>فولدر بيتزامن</b><span class="mtag">من غير مفتاح</span></div><p>الأسهل: سطّب <a href="https://www.google.com/drive/download/">Google Drive for desktop</a> وخلّي فولدر <code>output/</code> جوة Drive. الملفات بتترفع لوحدها.</p></div><div class="method"><div class="mh"><b>Drive MCP الرسمي</b><span class="mtag">من غير مفتاح</span></div><p>من Google على <code dir="ltr">drivemcp.googleapis.com</code>، بس محتاج مشروع Google Cloud و OAuth client معلّم عليه «AI-powered agent». <a href="https://developers.google.com/workspace/drive/api/guides/configure-mcp-server">الخطوات</a></p></div><p class="more"><a href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/blob/main/setup/06-google-drive.md">الدليل الكامل في الريبو</a> · <a href="https://developers.google.com/workspace/drive/api/guides/configure-mcp-server">المستندات الرسمية</a></p></div></details><details class="tool"><summary><img src="assets/logos/cloudflare.svg" alt="" loading="lazy"><span class="nm"><b>Cloudflare</b><small>المواقع · اختياري</small></span><span class="cnt">3 طرق</span></summary><div class="tb"><div class="method"><div class="mh"><b>Plugin</b><span class="mtag">من غير مفتاح</span></div><p>لو عايز Claude يعمل landing page لكل حملة.</p><div class="code"><div class="prompt-head"><span class="t">جوة Claude Code</span><button class="copy">انسخ</button></div><pre>/plugin marketplace add cloudflare/skills</pre></div></div><div class="method"><div class="mh"><b>MCP بتسجيل الدخول</b><span class="mtag">من غير مفتاح</span></div><p>سطر واحد، وبعدها <code>/mcp</code>.</p><div class="code"><div class="prompt-head"><span class="t">Terminal</span><button class="copy">انسخ</button></div><pre>claude mcp add --transport http -s user cloudflare https://mcp.cloudflare.com/mcp</pre></div></div><div class="method"><div class="mh"><b>بمفتاح</b><span class="mtag key">بمفتاح</span></div><p>اعمل API token من <a href="https://dash.cloudflare.com/profile/api-tokens">الداشبورد</a> بأقل صلاحيات (Pages بس مثلًا).</p><div class="code"><div class="prompt-head"><span class="t">.env</span><button class="copy">انسخ</button></div><pre>CLOUDFLARE_API_TOKEN=...</pre></div></div><p class="more"><a href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/blob/main/setup/07-cloudflare.md">الدليل الكامل في الريبو</a> · <a href="https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/">المستندات الرسمية</a></p></div></details></div>
+
+    <h2 id="prompt">البرومبت</h2>
+    <p>لو مش عايز الـ Skill، املا اللي بين <code>[ ]</code> والصقه في Claude Code جوة فولدر الريبو.</p>
+    <div class="prompt"><div class="prompt-head"><span class="t">البرومبت الكامل</span><button class="copy">انسخ</button></div><pre>إنت مدير المحتوى بتاع شركتي.
+الشركة: [اسم الشركة] — بتبيع [المنتج/الخدمة] لـ [العميل المثالي] في [السوق].
+نبرة الكلام: [مثال: عربي مصري بسيط، من غير مبالغة].
+
+الأدوات متوصّلة بـ MCP. ولو أداة مش متوصّلة، مفتاحها في ملف .env — استخدمه من الملف، ومتكتبش أي مفتاح في الشات أو في أي ملف تاني.
+
+كل يوم اعمل الآتي بالترتيب:
+
+1. بـ Apify اسحب بوستات آخر 24 ساعة من:
+   - الحسابات دي: [حسابات المنافسين والحسابات الكبيرة في المجال]
+   - الهاشتاجات دي: [هاشتاجات المجال]
+2. رتّب البوستات بالتفاعل (كومنتات + حفظ + مشاركة)، وطلّعلي أعلى 10 في جدول.
+3. لكل واحد من أعلى 3: اشرح ليه نجح (الهوك، الرقم، الشكل، الـ CTA) في 3 سطور.
+4. اختار أقوى فكرة وابني نسختنا إحنا — مش نسخ:
+   - كاروسيل 7 سلايدز، أو
+   - سكريبت ريل 30–40 ثانية، وبعدين اعمل الصوت بـ ElevenLabs (voice: [اسم أو ID]) والفيديو بأفاتار HeyGen (avatar: [اسم أو ID]).
+   الكلام موجّه لـ [العميل المثالي]، وكل رقم لازم يكون له مصدر.
+5. احفظ كل الملفات في فولدر output/[تاريخ النهارده] (ولو Google Drive متوصّل، ارفعها هناك كمان).
+6. جهّز البوست في Zernio كـ draft على Instagram (والريل كمان على YouTube Shorts)، ميعاده [اليوم والساعة بالتوقيت المحلي].
+7. متنشرش أي حاجة. ابعتلي ملخص: الفكرة، جاية منين، الكابشن، الميعاد — واستنى ردي بـ «وافق» أو «عدّل».
+
+لو أي أداة وقفت أو الرصيد خلص، قولي ومتكمّلش بأداة تانية من غير ما تسألني.</pre></div>
+    <h3>نسخة أقصر لأول تجربة</h3>
+    <div class="prompt"><div class="prompt-head"><span class="t">أول تجربة</span><button class="copy">انسخ</button></div><pre>بـ Apify هات أكتر 10 بوستات اتفاعل معاها في مجال [المجال] آخر 24 ساعة، وقولي ليه نجحوا.
+بعدين اكتب نسختنا كاروسيل 7 سلايدز لـ [العميل المثالي]. متنشرش حاجة.</pre></div>
+
+    <h2 id="safety">الأمان</h2>
+    <div class="callout warn">
+      <span class="label">مفيش نشر من غير موافقتك</span>
+      <p>ملف <code>CLAUDE.md</code> في الريبو بيقول لـ Claude: draft بس، ومفيش جدولة غير بعد ما تكتب «وافق» على البوست دة بالذات.</p>
+    </div>
+    <ul>
+      <li>المفاتيح في <code>.env</code> بس، مش في الشات. والملف متجاهَل في git.</li>
+      <li>Claude يقدر يقرا <code>.env</code> وهو شغال، فاعمل مفاتيح بأقل صلاحيات ممكنة.</li>
+      <li>لو أداة وقفت أو رصيدها خلص، Claude بيقول ويوقّف، مش بيجرّب أداة مدفوعة تانية.</li>
+    </ul>
+    <div class="code"><div class="prompt-head"><span class="t">.env.example</span><button class="copy">انسخ</button></div><pre>APIFY_TOKEN=
+ELEVENLABS_API_KEY=
+HEYGEN_API_KEY=
+ZERNIO_API_KEY=
+CLOUDFLARE_API_TOKEN=</pre></div>
+
+    <h2 id="cost">التكلفة</h2>
+    <div class="tbl"><table><thead><tr><th>الأداة</th><th>المجاني</th></tr></thead><tbody><tr><td>Apify</td><td>5$ استخدام في الشهر، ولما تخلص الحساب بيقف لحد الشهر الجاي</td></tr><tr><td>Zernio</td><td>أول حسابين ببلاش من غير كارت، حسب صفحة أسعارهم</td></tr><tr><td>ElevenLabs و HeyGen</td><td>خطط مجانية محدودة، والاستخدام الحقيقي باشتراك</td></tr><tr><td>Meta</td><td>الحساب ينشر بالـ API لحد 50 بوست كل 24 ساعة</td></tr></tbody></table></div>
+    <p>الأسعار بتتغير، فراجع صفحة كل أداة قبل ما تبدأ. والنتيجة على قد مجالك وشغلك: السيستم بيوفّر وقت، مش بيضمن أرقام.</p>
+
+    <h2 id="fix">لو حاجة وقفت</h2>
+    <div class="tbl"><table><thead><tr><th>المشكلة</th><th>الحل</th></tr></thead><tbody><tr><td><code>connect.sh</code> بيقول Claude Code مش متسطّب</td><td>سطّبه من <a href="https://claude.com/claude-code">claude.com/claude-code</a> وشغّل الأمر تاني</td></tr><tr><td>الأداة ظاهرة بس مش شغالة</td><td>افتح Claude Code واكتب <code>/mcp</code>، واختار الأداة وسجّل دخول</td></tr><tr><td>الـ Skill مش ظاهرة</td><td>شغّل <code>./install.sh</code> تاني، وافتح Claude Code من جديد</td></tr><tr><td>رصيد Apify خلص</td><td>استنى الشهر الجاي أو قلّل عدد النتايج في البرومبت</td></tr><tr><td>Zernio مش لاقي Instagram</td><td>اتأكد إن الحساب Business أو Creator، ووصّله تاني من داشبورد Zernio</td></tr></tbody></table></div>
+
+    <div class="callout tip">
+      <span class="label">ملحوظة</span>
+      <p>احنا مش تبع أي أداة من دول، ومفيش لينكات affiliate. كل الأوامر من المستندات الرسمية لكل أداة (ديسمبر 2026).</p>
+    </div>
+
+  </article>
+
+  <aside class="toc">
+    <h4>في الصفحة دي</h4>
+    <ol data-toc></ol>
+  </aside>
+</div>
+
+<section class="end">
+  <div class="in">
+    <div>
+      <h3>الكود كله على GitHub</h3>
+      <p>ببلاش، ورخصته MIT.</p>
+    </div>
+    <div class="row">
+      <a class="btn btn-cyan" href="https://github.com/mohamedkhalafalla/gwk-claude-content-system">افتح الريبو</a>
+      <a class="btn btn-ghost" href="https://github.com/mohamedkhalafalla/gwk-claude-content-system/archive/refs/heads/main.zip">نزّله ZIP</a>
+    </div>
+  </div>
+  <div class="foot">© 2026 Grow With Khalaf · Claude, Apify, ElevenLabs, HeyGen, Zernio, Instagram, YouTube, Google Drive and Cloudflare belong to their owners</div>
+</section>
+<script>
+// Table of contents, built from the h2s so the two copies never drift.
+const heads = [...document.querySelectorAll('article h2[id]')];
+document.querySelectorAll('[data-toc]').forEach(list => {
+  heads.forEach(h => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + h.id;
+    a.textContent = h.textContent.trim();
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+});
+const tocLinks = [...document.querySelectorAll('aside.toc a')];
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    tocLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  });
+}, {rootMargin: '-90px 0px -70% 0px'});
+heads.forEach(h => spy.observe(h));
+
+// Label each cell with its column header, for the stacked phone layout.
+document.querySelectorAll('.tbl table').forEach(t => {
+  const labels = [...t.querySelectorAll('thead th')].map(th => th.textContent);
+  t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => td.dataset.l = labels[i]));
+});
+
+// Install tabs.
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+tabs.forEach(t => t.addEventListener('click', () => {
+  tabs.forEach(x => {
+    const on = x === t;
+    x.setAttribute('aria-selected', on);
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  });
+}));
+
+// Copy buttons copy the plain text of the block below them (rule tags left out).
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  let text = b.dataset.text;
+  if (!text) {
+    const box = b.closest('.prompt, .code, .email');
+    const src = box.querySelector('pre, .body').cloneNode(true);
+    src.querySelectorAll('.tag').forEach(t => t.remove());
+    text = src.matches('pre') ? src.innerText : [...src.querySelectorAll('p')].map(p => p.textContent.trim()).join('\n\n');
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = Object.assign(document.createElement('textarea'), {value: text});
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  b.textContent = 'اتنسخ ✓'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'انسخ'; b.classList.remove('done'); }, 1600);
+}));
+</script>
+</body>
+</html>

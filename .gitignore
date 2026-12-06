@@ -4,3 +4,6 @@
 .DS_Store
 output/
 company.md
+
+# Guide page source (docs/ is the built page)
+.build/

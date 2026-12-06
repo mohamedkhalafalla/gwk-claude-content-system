@@ -10,6 +10,8 @@ ElevenLabs ─ Claude ─ HeyGen      ← الصوت والأفاتار
             Zernio ← يجدول وينشر على Instagram وYouTube
 ```
 
+**الدليل الكامل بشكل أوضح:** https://mohamedkhalafalla.github.io/gwk-claude-content-system/
+
 Claude هو اللي في النص: بيكلّم كل أداة، ويوزّع الشغل، ويجمّع النتيجة. **ومفيش بوست بينزل من غير موافقتك.**
 
 ---
